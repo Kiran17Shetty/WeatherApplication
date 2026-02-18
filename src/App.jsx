@@ -6,8 +6,8 @@ import HistoricalWeather from './components/HistoricalWeather'
 import MarineWeather from './components/MarineWeather'
 import './App.css'
 
-const API_KEY = '8739ea5047bccff7e65185624f890b91'
-const BASE_URL = 'http://api.weatherstack.com'
+const API_KEY = import.meta.env.VITE_WEATHER_API_KEY
+const BASE_URL = 'https://corsproxy.io/?http://api.weatherstack.com'
 
 function App() {
   const [activeTab, setActiveTab] = useState('current')
@@ -19,24 +19,24 @@ function App() {
   const fetchWeatherData = async (query, endpoint = 'current') => {
     setLoading(true)
     setError(null)
-    
+
     try {
       let url = `${BASE_URL}/${endpoint}?access_key=${API_KEY}&query=${encodeURIComponent(query)}`
-      
+
       if (endpoint === 'historical') {
         const date = new Date()
-        date.setDate(date.getDate() - 7) // 7 days ago
+        date.setDate(date.getDate() - 7)
         const historicalDate = date.toISOString().split('T')[0]
         url += `&historical_date=${historicalDate}`
       }
 
       const response = await fetch(url)
       const data = await response.json()
-      
+
       if (data.error) {
         throw new Error(data.error.info || 'Failed to fetch weather data')
       }
-      
+
       setWeatherData(data)
     } catch (err) {
       setError(err.message)
@@ -104,9 +104,9 @@ function App() {
           <h1>Weather App</h1>
           <SearchBar onSearch={handleSearch} defaultValue={location} />
         </header>
-        
+
         <TabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
-        
+
         <main className="main-content">
           {renderContent()}
         </main>
